@@ -1,0 +1,299 @@
+{% extends 'tours/base.html' %}
+{% load static %}
+
+{% block title %}{{ package.title }} — TRAVELISTA{% endblock %}
+
+{% block content %}
+<!-- Hero Banner -->
+<section class="detail-hero">
+    <div class="detail-hero-bg">
+        <img src="{% static package.image_path %}" alt="{{ package.title }}">
+    </div>
+    <div class="detail-hero-scrim"></div>
+    <div class="container detail-hero-content">
+        <div class="breadcrumb">
+            <a href="{% url 'home' %}">Home</a>
+            <span>/</span>
+            <a href="{% url 'package_list' %}">Tour Packages</a>
+            <span>/</span>
+            <a href="{% url 'package_list' %}?destination={{ package.destination.slug }}">{{ package.destination.name }}</a>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.5rem;">
+            <span class="badge badge-dark">{{ package.get_category_display }}</span>
+            {% if package.discount_percent > 0 %}
+                <span class="badge badge-gold">Save {{ package.discount_percent }}%</span>
+            {% endif %}
+            {% if package.offer_badge %}
+                <span class="badge badge-gold">{{ package.offer_badge }}</span>
+            {% endif %}
+        </div>
+        <h1>{{ package.title }}</h1>
+        <div class="detail-hero-meta">
+            <span>&#128205; {{ package.destination.name }}, {{ package.destination.country }}</span>
+            <span>&#9733; {{ package.rating }} ({{ package.review_count }} guest reviews)</span>
+            <span>&#128336; {{ package.duration_label }}</span>
+            <span>&#128101; {{ package.group_size }}</span>
+            <span style="color:var(--gold-200); font-weight:600;">
+                {% if package.available_seats > 0 %}{{ package.available_seats }} of {{ package.total_seats }} seats available{% else %}Sold Out{% endif %}
+            </span>
+        </div>
+    </div>
+</section>
+
+<!-- Main Detail Content -->
+<section class="section" style="background:var(--cream-50); padding-top:3rem;">
+    <div class="container">
+        <!-- Quick Facts Strip -->
+        <div class="quick-facts-grid" data-reveal>
+            <div class="quick-fact">
+                <div class="qf-label">Duration</div>
+                <div class="qf-value">{{ package.duration_days }}D / {{ package.duration_nights }}N</div>
+            </div>
+            <div class="quick-fact">
+                <div class="qf-label">Departure Hub</div>
+                <div class="qf-value" style="font-size:1.05rem;">{{ package.departure_city|truncatechars:24 }}</div>
+            </div>
+            <div class="quick-fact">
+                <div class="qf-label">Pace / Level</div>
+                <div class="qf-value">{{ package.difficulty_level }}</div>
+            </div>
+            <div class="quick-fact">
+                <div class="qf-label">Live Availability</div>
+                <div class="qf-value" style="{% if package.seat_status == 'limited' %}color:var(--danger);{% endif %}">
+                    {{ package.available_seats }} Seats Left
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-layout">
+            <!-- Left Column: Comprehensive Package Details -->
+            <div>
+                <!-- Overview & Gallery -->
+                <div class="detail-card" data-reveal>
+                    <h2>Journey Overview</h2>
+                    <p style="color:var(--ink-soft); font-size:0.98rem; line-height:1.82;">{{ package.overview }}</p>
+
+                    <div class="thumb-strip">
+                        {% for img_path in package.gallery_list %}
+                            <img src="{% static img_path %}" alt="{{ package.title }} gallery photo {{ forloop.counter }}" onclick="openLightbox(this.src, '{{ package.title|escapejs }}', '{{ package.destination.name|escapejs }}, {{ package.destination.country|escapejs }}')">
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Accommodation, Transport, Meals, Departure Details -->
+                <div class="detail-card" data-reveal>
+                    <h2>Travel Arrangements &amp; Logistics</h2>
+                    <div class="logistics-grid">
+                        <div class="logistics-box">
+                            <h4>&#127976; Accommodation</h4>
+                            <p>{{ package.accommodation }}</p>
+                        </div>
+                        <div class="logistics-box">
+                            <h4>&#128664; Transportation</h4>
+                            <p>{{ package.transportation }}</p>
+                        </div>
+                        <div class="logistics-box">
+                            <h4>&#127869; Meals Included</h4>
+                            <p>{{ package.meals }}</p>
+                        </div>
+                        <div class="logistics-box">
+                            <h4>&#9992; Departure Details</h4>
+                            <p>{{ package.departure_details }}</p>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:1.35rem; padding-top:1.15rem; border-top:1px solid var(--cream-200);">
+                        <strong style="font-size:0.74rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--gold-600);">Upcoming Travel Dates</strong>
+                        <div class="travel-dates-chips">
+                            {% for d in package.travel_dates_list %}
+                                <span class="date-chip">{{ d }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Curated Activities -->
+                <div class="detail-card" data-reveal>
+                    <h2>Curated Activities &amp; Signature Experiences</h2>
+                    <ul class="clean-list">
+                        {% for act in package.activities_list %}
+                        <li>
+                            <span class="dot-icon dot-act">&#10022;</span>
+                            <span>{{ act }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- Day-by-Day Itinerary -->
+                <div class="detail-card" data-reveal>
+                    <h2>Day-by-Day Itinerary</h2>
+                    <div class="timeline">
+                        {% for day in itinerary %}
+                        <div class="timeline-day">
+                            <span class="timeline-dot">{{ day.day_number }}</span>
+                            <h4>Day {{ day.day_number }} &mdash; {{ day.title }}</h4>
+                            <p>{{ day.description }}</p>
+                            <div class="timeline-tags">
+                                {% if day.meals_included %}
+                                    <span class="timeline-tag">Meals: {{ day.meals_included }}</span>
+                                {% endif %}
+                                {% if day.accommodation_note %}
+                                    <span class="timeline-tag">Stay: {{ day.accommodation_note }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Inclusions & Exclusions -->
+                <div class="detail-card" data-reveal>
+                    <h2>Inclusions &amp; Exclusions</h2>
+                    <div class="inc-exc-grid">
+                        <div class="inc-col">
+                            <h3>What’s Included</h3>
+                            <ul class="clean-list">
+                                {% for item in package.inclusions_list %}
+                                <li>
+                                    <span class="dot-icon dot-inc">&#10003;</span>
+                                    <span>{{ item }}</span>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        <div class="exc-col">
+                            <h3>What’s Excluded</h3>
+                            <ul class="clean-list">
+                                {% for item in package.exclusions_list %}
+                                <li>
+                                    <span class="dot-icon dot-exc">&times;</span>
+                                    <span>{{ item }}</span>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Sticky Live Booking Card -->
+            <aside class="booking-sidebar" id="book-now">
+                <div class="booking-price-header">
+                    <span style="font-size:0.7rem; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; color:var(--gold-600);">Per Guest Package Rate</span>
+                    <div style="display:flex; align-items:baseline; gap:0.55rem; margin-top:0.2rem;">
+                        <span class="final-price">${{ package.discounted_price|floatformat:0 }}</span>
+                        {% if package.discount_percent > 0 %}
+                            <span class="price-old" style="font-size:1.05rem;">${{ package.price|floatformat:0 }}</span>
+                        {% endif %}
+                    </div>
+                    {% if package.discount_percent > 0 %}
+                        <div class="save-line">You save ${{ package.savings_amount|floatformat:0 }} per traveler ({{ package.discount_percent }}% off)</div>
+                    {% endif %}
+                </div>
+
+                {% if applicable_offers %}
+                <div style="margin-bottom:1.15rem; padding:0.75rem 0.9rem; background:var(--cream-50); border:1px dashed var(--gold-500); border-radius:var(--radius-sm); font-size:0.78rem;">
+                    <strong style="color:var(--green-900); display:block; margin-bottom:0.2rem;">Eligible Promo Codes:</strong>
+                    {% for offer in applicable_offers %}
+                        <span style="display:inline-block; margin-right:0.5rem; color:var(--gold-600); font-weight:700;">{{ offer.promo_code }}</span>
+                        <span style="color:var(--ink-muted);">({{ offer.discount_percent }}% extra)</span>{% if not forloop.last %}<br>{% endif %}
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if package.available_seats > 0 %}
+                <form method="POST" action="{{ package.get_absolute_url }}" id="bookingForm" data-unit-price="{{ package.discounted_price }}" data-package-slug="{{ package.slug }}">
+                    {% csrf_token %}
+                    <div class="form-field">
+                        <label for="bName">Full Name *</label>
+                        <input type="text" id="bName" name="full_name" value="{{ initial_name }}" placeholder="Lead traveler full name" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="bEmail">Email Address *</label>
+                        <input type="email" id="bEmail" name="email" value="{{ initial_email }}" placeholder="you@example.com" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="bPhone">Phone / WhatsApp *</label>
+                        <input type="tel" id="bPhone" name="phone" placeholder="+91 98765 43210" required>
+                    </div>
+                    <div class="form-grid-2">
+                        <div class="form-field">
+                            <label for="bDate">Travel Date *</label>
+                            <select id="bDate" name="travel_date" required>
+                                {% for d in package.travel_dates_list %}
+                                    <option value="{{ d }}">{{ d }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label for="travelersCount">Travelers *</label>
+                            <input type="number" id="travelersCount" name="travelers_count" min="1" max="{{ package.available_seats }}" value="2" required>
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="promoCodeInput">Promo Code (Optional)</label>
+                        <div class="promo-inline">
+                            <input type="text" id="promoCodeInput" name="promo_code" value="{{ prefill_promo }}" placeholder="e.g. GOLD10" style="text-transform:uppercase;">
+                            <button type="button" id="applyPromoBtn" class="btn btn-outline btn-sm">Apply</button>
+                        </div>
+                        <div class="promo-feedback" id="promoFeedback"></div>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="bReq">Special Requests</label>
+                        <textarea id="bReq" name="special_requests" style="min-height:76px;" placeholder="Honeymoon setup, dietary needs, suite preference..."></textarea>
+                    </div>
+
+                    <div class="price-summary-box">
+                        <div class="summary-line">
+                            <span>${{ package.discounted_price|floatformat:2 }} &times; <span id="summaryGuests">2</span> guest(s)</span>
+                            <span id="summarySubtotal">$0.00</span>
+                        </div>
+                        <div class="summary-line discount" id="summaryPromoRow" style="display:none;">
+                            <span>Promo Privilege</span>
+                            <span id="summaryPromoAmt">-$0.00</span>
+                        </div>
+                        <div class="summary-line total">
+                            <span>Estimated Total</span>
+                            <span id="summaryTotal">$0.00</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-gold btn-lg btn-block">Book Now &amp; Reserve Seats</button>
+                    <p style="font-size:0.74rem; color:var(--ink-muted); text-align:center; margin-top:0.75rem; margin-bottom:0;">
+                        {% if request.user.is_authenticated %}
+                            Linked to your account (<strong>{{ request.user.username }}</strong>) &middot; Manage anytime in Dashboard.
+                        {% else %}
+                            <a href="{% url 'login' %}?next={{ request.path }}" style="color:var(--green-800); font-weight:600; text-decoration:underline;">Log in</a> to save this booking to your dashboard.
+                        {% endif %}
+                    </p>
+                </form>
+                {% else %}
+                <div style="text-align:center; padding:1.5rem 0;">
+                    <span class="badge badge-limited" style="margin-bottom:0.75rem;">Currently Sold Out</span>
+                    <p style="font-size:0.88rem; color:var(--ink-muted);">All seats for this departure are reserved. Reach out to our concierge to join the waitlist or arrange a private date.</p>
+                    <a href="{% url 'home' %}#contact" class="btn btn-primary btn-block">Request Private Departure</a>
+                </div>
+                {% endif %}
+            </aside>
+        </div>
+
+        <!-- Related Journeys -->
+        {% if related_packages %}
+        <div style="margin-top:4.5rem;">
+            <div class="section-header" style="margin-bottom:2.5rem;">
+                <div class="eyebrow">Continue Exploring</div>
+                <h2 class="section-title">You May Also <em>Adore</em></h2>
+            </div>
+            <div class="pkg-grid">
+                {% for rel in related_packages %}
+                    {% include 'tours/partials/package_card.html' with pkg=rel %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

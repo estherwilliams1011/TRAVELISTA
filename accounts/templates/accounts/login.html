@@ -1,0 +1,73 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Member Login — TRAVELISTA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'tours/css/travelista.css' %}">
+</head>
+<body>
+    <div class="auth-page">
+        <aside class="auth-visual">
+            <img src="{% static 'tours/images/hero_banner.jpg' %}" alt="TRAVELISTA luxury Mediterranean terrace">
+            <div class="auth-visual-content">
+                <a href="{% url 'home' %}" class="brand" style="margin-bottom:2rem;">
+                    <span class="brand-mark">T</span>
+                    <span class="brand-text">
+                        <span class="brand-name">TRAVELISTA</span>
+                        <span class="brand-tag">Bespoke Journeys</span>
+                    </span>
+                </a>
+                <div class="eyebrow no-after" style="color:var(--gold-300); margin-bottom:0.25rem;">Member Sanctuary</div>
+                <h2>Welcome back to <em style="color:var(--gold-300); font-style:italic;">effortless</em> travel.</h2>
+                <p style="color:rgba(253,250,244,0.82); font-size:0.95rem; line-height:1.7;">
+                    Sign in to access your confirmed itineraries, live booking references, seasonal privileges, and personal concierge support.
+                </p>
+            </div>
+        </aside>
+
+        <main class="auth-panel">
+            <div class="auth-card">
+                <a href="{% url 'home' %}" style="font-size:0.74rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--gold-600); font-weight:700; display:inline-block; margin-bottom:1.1rem;">&larr; Back to TRAVELISTA</a>
+                <h1>Login</h1>
+                <p class="auth-sub">Enter your credentials to continue to your member dashboard.</p>
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <p class="auth-msg {{ message.tags }}">{{ message }}</p>
+                    {% endfor %}
+                {% endif %}
+
+                <form method="POST" action="{% url 'login' %}" onsubmit="return validateLoginForm()">
+                    {% csrf_token %}
+                    {% if next %}
+                        <input type="hidden" name="next" value="{{ next }}">
+                    {% endif %}
+                    <div class="form-field">
+                        <label for="login-username">Username</label>
+                        <input type="text" name="username" id="login-username" placeholder="Enter your username" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="login-password">Password</label>
+                        <input type="password" name="password" id="login-password" placeholder="Enter your password" required>
+                        <label class="show-pass-row">
+                            <input type="checkbox" onclick="togglePassword('login-password')"> Show Password
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top:0.5rem;">Login</button>
+                </form>
+
+                <p style="text-align:center; font-size:0.88rem; color:var(--ink-muted); margin-top:1.5rem; margin-bottom:0;">
+                    Don't have an account? <a href="{% url 'register' %}" style="color:var(--green-900); font-weight:700; border-bottom:1px solid var(--gold-500);">Register here</a>
+                </p>
+            </div>
+        </main>
+    </div>
+
+    <script src="{% static 'accounts/script.js' %}"></script>
+</body>
+</html>

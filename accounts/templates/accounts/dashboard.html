@@ -1,0 +1,115 @@
+{% extends 'tours/base.html' %}
+{% load static %}
+
+{% block title %}My Dashboard — TRAVELISTA{% endblock %}
+{% block nav_class %}navbar-solid{% endblock %}
+
+{% block content %}
+<section class="page-hero" style="padding-bottom:3.5rem;">
+    <div class="container" style="position:relative; z-index:2; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:1.5rem;">
+        <div>
+            <div class="breadcrumb">
+                <a href="{% url 'home' %}">Home</a>
+                <span>/</span>
+                <span>Member Dashboard</span>
+            </div>
+            <h1>Welcome, <em style="color:var(--gold-300); font-style:italic;">{{ request.user.username }}</em></h1>
+            <p style="margin-bottom:0;">Signed in as {{ request.user.email }} &middot; Manage your reservations and upcoming luxury departures.</p>
+        </div>
+        <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+            <a href="{% url 'package_list' %}" class="btn btn-gold">Book New Journey</a>
+            <a href="{% url 'logout' %}" class="btn btn-outline-light">Logout</a>
+        </div>
+    </div>
+</section>
+
+<section class="section" style="padding-top:2.75rem; background:var(--cream-50);">
+    <div class="container">
+        <div class="dash-stats">
+            <div class="dash-stat-card">
+                <div class="num">{{ total_bookings }}</div>
+                <div class="lbl">Total Reservations</div>
+            </div>
+            <div class="dash-stat-card">
+                <div class="num">{{ confirmed_count }}</div>
+                <div class="lbl">Confirmed Journeys</div>
+            </div>
+            <div class="dash-stat-card">
+                <div class="num">{{ total_guests }}</div>
+                <div class="lbl">Reserved Seats</div>
+            </div>
+        </div>
+
+        <div class="detail-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem; padding-bottom:0.85rem; border-bottom:1px solid var(--cream-200);">
+                <h2 style="margin:0; padding:0; border:none; font-size:2rem;">My Bookings</h2>
+                <a href="{% url 'package_list' %}" class="btn btn-outline btn-sm">Explore Packages</a>
+            </div>
+
+            {% if bookings %}
+            <div class="table-wrap">
+                <table class="bookings-table">
+                    <thead>
+                        <tr>
+                            <th>Reference</th>
+                            <th>Tour Package</th>
+                            <th>Travel Date</th>
+                            <th>Guests</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for b in bookings %}
+                        <tr>
+                            <td><strong style="color:var(--green-900); letter-spacing:0.06em;">{{ b.booking_reference }}</strong></td>
+                            <td>
+                                <a href="{{ b.package.get_absolute_url }}" style="font-weight:600; color:var(--green-900);">{{ b.package.title }}</a>
+                                <div style="font-size:0.78rem; color:var(--ink-muted);">{{ b.package.destination.name }}, {{ b.package.destination.country }}</div>
+                            </td>
+                            <td>{{ b.travel_date }}</td>
+                            <td>{{ b.travelers_count }}</td>
+                            <td><strong>${{ b.total_price|floatformat:2 }}</strong></td>
+                            <td><span class="status-badge status-{{ b.status }}">{{ b.get_status_display }}</span></td>
+                            <td>
+                                <div style="display:flex; gap:0.45rem; align-items:center;">
+                                    <a href="{% url 'booking_confirmation' b.booking_reference %}" class="btn btn-outline btn-sm" style="padding:0.4rem 0.75rem; font-size:0.68rem;">Receipt</a>
+                                    {% if b.status != 'cancelled' %}
+                                    <form method="POST" action="{% url 'cancel_booking' b.id %}" onsubmit="return confirm('Cancel booking {{ b.booking_reference }} and release {{ b.travelers_count }} seat(s)?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm" style="padding:0.4rem 0.75rem; font-size:0.68rem; background:var(--danger-bg); color:var(--danger); border:1px solid rgba(166,52,52,0.25);">Cancel</button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div style="text-align:center; padding:3rem 1.5rem;">
+                <h3 style="font-size:1.75rem; margin-bottom:0.45rem;">No reservations yet</h3>
+                <p style="color:var(--ink-muted); max-width:420px; margin:0 auto 1.4rem;">Browse our curated signature packages and reserve your next unforgettable escape with code <strong>GOLD10</strong> for an extra 10% off.</p>
+                <a href="{% url 'package_list' %}" class="btn btn-gold">Explore Tour Packages</a>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if recommended_packages %}
+        <div style="margin-top:3.5rem;">
+            <div class="section-header" style="margin-bottom:2.2rem;">
+                <div class="eyebrow">Curated For You</div>
+                <h2 class="section-title">Featured <em>Departures</em></h2>
+            </div>
+            <div class="pkg-grid">
+                {% for pkg in recommended_packages %}
+                    {% include 'tours/partials/package_card.html' with pkg=pkg %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

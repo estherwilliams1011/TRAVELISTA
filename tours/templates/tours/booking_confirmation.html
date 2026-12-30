@@ -1,0 +1,79 @@
+{% extends 'tours/base.html' %}
+{% load static %}
+
+{% block title %}Booking Confirmed — {{ booking.booking_reference }} | TRAVELISTA{% endblock %}
+{% block nav_class %}navbar-solid{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top:calc(var(--nav-height) + 4rem); background:var(--cream-100); min-height:80vh;">
+    <div class="container" style="max-width:780px;">
+        <div style="background:var(--white); border-radius:var(--radius-xl); border:1.5px solid rgba(190,150,64,0.48); box-shadow:var(--shadow-lg); overflow:hidden;">
+            <div style="background:linear-gradient(150deg, var(--green-950), var(--green-800)); color:var(--white); padding:2.6rem 2.5rem; text-align:center;">
+                <div style="width:64px; height:64px; border-radius:50%; background:rgba(228,198,128,0.18); border:1.5px solid var(--gold-300); color:var(--gold-300); display:grid; place-items:center; font-size:1.9rem; margin:0 auto 1.15rem;">&#10003;</div>
+                <div class="eyebrow" style="color:var(--gold-300); margin-bottom:0.4rem;">Reservation Confirmed</div>
+                <h1 style="color:var(--white); font-size:2.55rem; margin-bottom:0.4rem;">Your Journey Awaits</h1>
+                <p style="color:rgba(253,250,244,0.78); margin:0; font-size:0.94rem;">Booking Reference: <strong style="color:var(--gold-200); letter-spacing:0.12em;">{{ booking.booking_reference }}</strong></p>
+            </div>
+
+            <div style="padding:2.4rem 2.5rem;">
+                <div style="display:flex; gap:1.25rem; align-items:center; padding-bottom:1.5rem; margin-bottom:1.5rem; border-bottom:1px solid var(--cream-200); flex-wrap:wrap;">
+                    <img src="{% static booking.package.image_path %}" alt="{{ booking.package.title }}" style="width:128px; height:92px; object-fit:cover; border-radius:var(--radius-sm);">
+                    <div style="flex:1; min-width:220px;">
+                        <span style="font-size:0.72rem; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; color:var(--gold-600);">{{ booking.package.destination.name }}, {{ booking.package.destination.country }}</span>
+                        <h3 style="font-size:1.7rem; margin:0.15rem 0;">{{ booking.package.title }}</h3>
+                        <span style="font-size:0.84rem; color:var(--ink-muted);">{{ booking.package.duration_label }} &middot; Departure: {{ booking.travel_date }}</span>
+                    </div>
+                </div>
+
+                <div class="logistics-grid" style="margin-bottom:1.5rem;">
+                    <div class="logistics-box">
+                        <h4>Guest Details</h4>
+                        <p><strong>{{ booking.full_name }}</strong><br>{{ booking.email }}<br>{{ booking.phone }}</p>
+                    </div>
+                    <div class="logistics-box">
+                        <h4>Reservation Summary</h4>
+                        <p>
+                            Guests: <strong>{{ booking.travelers_count }}</strong><br>
+                            Status: <span class="status-badge status-{{ booking.status }}">{{ booking.get_status_display }}</span><br>
+                            Booked: {{ booking.created_at|date:"M j, Y · H:i" }}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="price-summary-box" style="margin-bottom:1.75rem;">
+                    <div class="summary-line">
+                        <span>Package Rate (${{ booking.unit_price|floatformat:2 }} &times; {{ booking.travelers_count }})</span>
+                        <span>${{ booking.subtotal|floatformat:2 }}</span>
+                    </div>
+                    {% if booking.discount_amount > 0 %}
+                    <div class="summary-line discount">
+                        <span>Promo Discount {% if booking.promo_code %}({{ booking.promo_code }}){% endif %}</span>
+                        <span>-${{ booking.discount_amount|floatformat:2 }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="summary-line total">
+                        <span>Total Confirmed Amount</span>
+                        <span>${{ booking.total_price|floatformat:2 }}</span>
+                    </div>
+                </div>
+
+                {% if booking.special_requests %}
+                <div style="background:var(--cream-50); padding:1rem 1.25rem; border-radius:var(--radius-sm); border-left:3px solid var(--gold-500); margin-bottom:1.75rem; font-size:0.88rem; color:var(--ink-soft);">
+                    <strong>Special Requests:</strong> {{ booking.special_requests }}
+                </div>
+                {% endif %}
+
+                <div style="display:flex; gap:0.85rem; flex-wrap:wrap; justify-content:center;">
+                    {% if request.user.is_authenticated %}
+                        <a href="{% url 'dashboard' %}" class="btn btn-primary">View My Bookings</a>
+                    {% else %}
+                        <a href="{% url 'register' %}" class="btn btn-primary">Create Account</a>
+                    {% endif %}
+                    <a href="{% url 'package_list' %}" class="btn btn-outline">Explore More Journeys</a>
+                    <button type="button" onclick="window.print()" class="btn btn-outline">Print Receipt</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

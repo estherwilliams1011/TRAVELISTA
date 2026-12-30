@@ -1,0 +1,513 @@
+{% extends 'tours/base.html' %}
+{% load static %}
+
+{% block title %}TRAVELISTA — Curated Luxury Tourism & Signature Escapes{% endblock %}
+
+{% block content %}
+<!-- ==================== HERO BANNER ==================== -->
+<section class="hero" id="top">
+    <div class="hero-bg">
+        <img src="{% static 'tours/images/hero_banner.jpg' %}" alt="Golden-hour Mediterranean cliffside terrace overlooking emerald sea">
+    </div>
+    <div class="hero-overlay"></div>
+
+    <div class="container">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <span>&#10022;</span>
+                <span>Private &amp; Small-Group Collections &middot; 2026 / 2027</span>
+            </div>
+            <h1 class="hero-title">Curated Journeys.<br><em>Timeless Serenity.</em></h1>
+            <p class="hero-lead">
+                Discover hand-crafted escapes across sunlit European cliffs, Kyoto moss gardens, volcanic islands,
+                emerald jungles, and untamed Patagonian peaks — effortlessly orchestrated from arrival to farewell.
+            </p>
+            <div class="hero-cta-row">
+                <a href="#packages" class="btn btn-gold btn-lg">
+                    Explore Now
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+                </a>
+                <a href="#offers" class="btn btn-outline-light btn-lg">Special Offers</a>
+            </div>
+        </div>
+
+        <!-- Destination Search Bar -->
+        <form method="GET" action="{% url 'package_list' %}" class="hero-search" aria-label="Search destinations and packages">
+            <div class="search-grid">
+                <div class="search-field">
+                    <label for="heroSearchQuery">Search Destination or Experience</label>
+                    <input type="text" id="heroSearchQuery" name="q" placeholder="Amalfi, Kyoto, honeymoon, spa, sailing...">
+                </div>
+                <div class="search-field">
+                    <label for="heroDestination">Destination</label>
+                    <select id="heroDestination" name="destination">
+                        <option value="">All Signature Destinations</option>
+                        {% for d in all_destinations %}
+                            <option value="{{ d.slug }}">{{ d.name }}, {{ d.country }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="search-field">
+                    <label for="heroCategory">Travel Style</label>
+                    <select id="heroCategory" name="category">
+                        <option value="">Any Travel Style</option>
+                        {% for key, label in category_choices %}
+                            <option value="{{ key }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg" style="height:100%;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+                    Search
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<!-- ==================== TRUST STATS BAR ==================== -->
+<section class="stats-bar" aria-label="TRAVELISTA highlights">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="stat-num">{{ stats.destinations }}</div>
+                <div class="stat-label">Signature Destinations</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-num">{{ stats.packages }}</div>
+                <div class="stat-label">Curated Tour Packages</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-num">{{ stats.guests }}</div>
+                <div class="stat-label">Delighted Travelers</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-num">{{ stats.rating }}<span style="font-size:1.5rem;">/5</span></div>
+                <div class="stat-label">Average Guest Rating</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== POPULAR DESTINATIONS ==================== -->
+<section class="section section-cream" id="destinations">
+    <div class="container">
+        <div class="section-header" data-reveal>
+            <div class="eyebrow">Signature Atlas</div>
+            <h2 class="section-title">Popular <em>Destinations</em></h2>
+            <p class="section-subtitle">
+                From whitewashed Aegean calderas to quiet cedar ryokans, each destination is chosen for rare beauty,
+                seasonality, and unforgettable hospitality.
+            </p>
+        </div>
+
+        <div class="dest-grid">
+            {% for dest in destinations %}
+            <a href="{% url 'package_list' %}?destination={{ dest.slug }}" class="dest-card" data-reveal data-delay="{{ forloop.counter0 }}00">
+                <img src="{% static dest.image_path %}" alt="{{ dest.name }}, {{ dest.country }}" loading="lazy">
+                <div class="dest-card-scrim"></div>
+                <div class="dest-top-badge">
+                    <span class="pill-glass">{{ dest.region }}</span>
+                    <span class="pill-glass pill-gold-glass">{{ dest.best_season }}</span>
+                </div>
+                <div class="dest-content">
+                    <div class="dest-country">{{ dest.country }}</div>
+                    <h3 class="dest-name">{{ dest.name }}</h3>
+                    <p class="dest-tagline">{{ dest.tagline }}</p>
+                    <div class="dest-meta">
+                        <span class="dest-price">From <strong>${{ dest.starting_price|floatformat:0 }}</strong></span>
+                        <span class="dest-arrow">
+                            Explore
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+                        </span>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ==================== TOUR PACKAGES ==================== -->
+<section class="section section-white" id="packages">
+    <div class="container">
+        <div class="section-header" data-reveal>
+            <div class="eyebrow">Handcrafted Itineraries</div>
+            <h2 class="section-title">Comprehensive <em>Tour Packages</em></h2>
+            <p class="section-subtitle">
+                Every journey includes day-by-day itineraries, vetted boutique accommodations, private transport,
+                transparent inclusions, live seat counts, and instant booking.
+            </p>
+        </div>
+
+        <div class="pkg-grid">
+            {% for pkg in featured_packages %}
+                {% include 'tours/partials/package_card.html' with pkg=pkg %}
+            {% endfor %}
+        </div>
+
+        <div style="text-align:center; margin-top:3.2rem;" data-reveal>
+            <a href="{% url 'package_list' %}" class="btn btn-primary btn-lg">
+                View All Tour Packages
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== ABOUT US ==================== -->
+<section class="section section-cream" id="about">
+    <div class="container">
+        <div class="about-grid">
+            <div class="about-visual" data-reveal>
+                <div class="about-frame">
+                    <img src="{% static 'tours/images/about_story.jpg' %}" alt="TRAVELISTA luxury morning terrace with espresso, leather travel journal, and vintage compass">
+                </div>
+                <div class="about-float-card">
+                    <div class="about-float-num">14+</div>
+                    <div class="about-float-text">Years of Bespoke<br>Travel Curation</div>
+                </div>
+            </div>
+
+            <div data-reveal data-delay="120">
+                <div class="eyebrow no-after">About TRAVELISTA</div>
+                <h2 class="section-title" style="text-align:left;">Crafted for Travelers Who Seek <em>Depth &amp; Grace</em></h2>
+                <p style="color:var(--ink-soft); font-size:0.98rem; line-height:1.8; margin-top:1.1rem;">
+                    Founded by seasoned hospitality directors and regional historians, TRAVELISTA transforms ordinary
+                    vacations into unhurried narratives. We personally inspect every boutique suite, private skipper,
+                    and culinary host so your only responsibility is savoring the moment.
+                </p>
+
+                <div class="about-pillars">
+                    <div class="about-pillar">
+                        <span class="pillar-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+                        </span>
+                        <div>
+                            <h4>Local Insider Access</h4>
+                            <p>Before-hours temple entries, family vineyards, and secluded coastal coves unavailable on standard tours.</p>
+                        </div>
+                    </div>
+                    <div class="about-pillar">
+                        <span class="pillar-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        </span>
+                        <div>
+                            <h4>Uncompromising Vetting</h4>
+                            <p>Five-star heritage properties, certified naturalist guides, and seamless private ground logistics.</p>
+                        </div>
+                    </div>
+                    <div class="about-pillar">
+                        <span class="pillar-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                        </span>
+                        <div>
+                            <h4>Tailored Around Your Pace</h4>
+                            <p>Intimate small groups and customizable private escapes designed for serenity rather than rushed checklists.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <a href="#contact" class="btn btn-primary">Speak With a Specialist</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== WHY CHOOSE US ==================== -->
+<section class="section section-dark" id="why-us">
+    <div class="container">
+        <div class="section-header" data-reveal>
+            <div class="eyebrow">The TRAVELISTA Standard</div>
+            <h2 class="section-title">Why Discerning Travelers <em>Choose Us</em></h2>
+            <p class="section-subtitle">
+                Precision planning, transparent value, and warm human concierge care at every horizon.
+            </p>
+        </div>
+
+        <div class="why-grid">
+            <div class="why-card" data-reveal>
+                <div class="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg></div>
+                <h3>Hand-Picked Stays</h3>
+                <p>Historic cliffside villas, private plunge-pool suites, limestone fincas, and cedar onsen ryokans chosen for soul and setting.</p>
+            </div>
+            <div class="why-card" data-reveal data-delay="80">
+                <div class="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l3 7h7l-5.5 4.2L18.5 21 12 16.8 5.5 21l2-7.8L2 9h7l3-7z"/></svg></div>
+                <h3>Transparent Pricing</h3>
+                <p>Clear seasonal discounts, stackable promo codes, and honest inclusions vs. exclusions — zero hidden surcharges at checkout.</p>
+            </div>
+            <div class="why-card" data-reveal data-delay="160">
+                <div class="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.86 19.86 0 0 1 3.1 5.18 2 2 0 0 1 5.11 3h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L9.09 10.91a16 16 0 0 0 4 4l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
+                <h3>24/7 Private Concierge</h3>
+                <p>Dedicated on-call specialists supporting flight shifts, celebratory surprises, restaurant bookings, and smooth transfers worldwide.</p>
+            </div>
+            <div class="why-card" data-reveal>
+                <div class="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+                <h3>Intimate Group Sizes</h3>
+                <p>Capped at 8–12 guests or reserved entirely privately, ensuring serene pacing, personal attention, and authentic local connection.</p>
+            </div>
+            <div class="why-card" data-reveal data-delay="80">
+                <div class="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg></div>
+                <h3>Instant Seat Tracking</h3>
+                <p>Live MySQL-powered availability, real-time booking references, and instant self-service cancellation from your member dashboard.</p>
+            </div>
+            <div class="why-card" data-reveal data-delay="160">
+                <div class="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+                <h3>Seamless Private Transit</h3>
+                <p>Executive airport meet-and-greets, chauffeured Mercedes transfers, private wooden boat charters, and door-to-door luggage service.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== SPECIAL OFFERS ==================== -->
+<section class="section section-cream" id="offers">
+    <div class="container">
+        <div class="section-header" data-reveal>
+            <div class="eyebrow">Seasonal Privileges</div>
+            <h2 class="section-title">Exclusive <em>Special Offers</em></h2>
+            <p class="section-subtitle">
+                Apply a member privilege code during checkout to unlock extra savings on top of already discounted seasonal package rates.
+            </p>
+        </div>
+
+        <div class="offers-grid">
+            {% for offer in special_offers %}
+            <article class="offer-card" data-reveal data-delay="{{ forloop.counter0 }}00">
+                <div class="offer-media">
+                    <img src="{% static offer.image_path %}" alt="{{ offer.title }}" loading="lazy">
+                    <div class="offer-ribbon">
+                        <span class="badge badge-gold" style="align-self:flex-start;">{{ offer.badge_text }}</span>
+                        <div class="offer-discount-tag">{{ offer.discount_label }}</div>
+                    </div>
+                </div>
+                <div class="offer-body">
+                    <h3>{{ offer.title }}</h3>
+                    <p>{{ offer.description }}</p>
+
+                    <div class="promo-box">
+                        <span class="promo-code">{{ offer.promo_code }}</span>
+                        <button type="button" class="promo-copy-btn" data-code="{{ offer.promo_code }}">Copy Code</button>
+                    </div>
+
+                    <div class="offer-foot">
+                        <span>Valid until {{ offer.valid_until|date:"M j, Y" }}</span>
+                        {% if offer.package %}
+                            <a href="{{ offer.package.get_absolute_url }}?promo={{ offer.promo_code }}#book-now" class="btn btn-primary btn-sm">Apply &amp; Book</a>
+                        {% else %}
+                            <a href="{% url 'package_list' %}?offer=1" class="btn btn-primary btn-sm">Explore Offers</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ==================== TESTIMONIALS ==================== -->
+<section class="section section-white" id="testimonials">
+    <div class="container">
+        <div class="section-header" data-reveal>
+            <div class="eyebrow">Guest Reflections</div>
+            <h2 class="section-title">Stories From <em>Our Travelers</em></h2>
+            <p class="section-subtitle">
+                Words shared by guests who returned home lighter, inspired, and already dreaming of their next departure.
+            </p>
+        </div>
+
+        <div class="testi-grid">
+            {% for t in testimonials %}
+            <article class="testi-card" data-reveal>
+                <div class="testi-quote-mark">&ldquo;</div>
+                <div class="testi-stars" aria-label="{{ t.rating }} out of 5 stars">
+                    {% for i in "12345" %}
+                        <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>
+                    {% endfor %}
+                </div>
+                <p class="testi-text">{{ t.quote }}</p>
+                <div class="testi-author">
+                    <div class="testi-avatar">{{ t.avatar_initials }}</div>
+                    <div>
+                        <div class="testi-name">{{ t.name }}</div>
+                        <div class="testi-meta">{{ t.location }} &middot; {{ t.travel_month }}</div>
+                        <div class="testi-meta" style="color:var(--gold-600); font-weight:600;">{{ t.trip_title }}</div>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ==================== TRAVEL GALLERY ==================== -->
+<section class="section section-cream" id="gallery">
+    <div class="container">
+        <div class="section-header" data-reveal>
+            <div class="eyebrow">Visual Journal</div>
+            <h2 class="section-title">Moments From <em>The Collection</em></h2>
+            <p class="section-subtitle">
+                Filter our curated portfolio of sunlit terraces, misty temples, glacial mirrors, and emerald sanctuaries.
+            </p>
+        </div>
+
+        <div class="filter-pills" role="tablist" aria-label="Filter gallery by category">
+            <button class="filter-pill active" type="button" data-filter="all">All Moments</button>
+            {% for cat in gallery_categories %}
+                <button class="filter-pill" type="button" data-filter="{{ cat }}">{{ cat }}</button>
+            {% endfor %}
+        </div>
+
+        <div class="gallery-grid">
+            {% for item in gallery_items %}
+            <div class="gallery-item" data-category="{{ item.category }}" data-title="{{ item.title }} — {{ item.location }}" data-caption="{{ item.caption }}" data-reveal>
+                <img src="{% static item.image_path %}" alt="{{ item.title }} in {{ item.location }}" loading="lazy">
+                <div class="gallery-overlay">
+                    <span class="gallery-cat">{{ item.category }}</span>
+                    <h3 class="gallery-title">{{ item.title }}</h3>
+                    <span class="gallery-loc">{{ item.location }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ==================== FAQs ==================== -->
+<section class="section section-white" id="faqs">
+    <div class="container">
+        <div class="faq-layout">
+            <div data-reveal>
+                <div class="eyebrow no-after">Answers &amp; Guidance</div>
+                <h2 class="section-title" style="text-align:left;">Frequently Asked <em>Questions</em></h2>
+                <p style="color:var(--ink-muted); font-size:0.96rem; line-height:1.75;">
+                    Everything you need to know about booking, inclusions, promo codes, customization, and our flexible cancellation options.
+                </p>
+                <div class="faq-cta-box">
+                    <h3>Still planning something bespoke?</h3>
+                    <p>Our senior travel architects are available daily to tailor private departures, honeymoons, or multi-country routes.</p>
+                    <a href="#contact" class="btn btn-gold btn-sm">Ask Our Concierge</a>
+                </div>
+            </div>
+
+            <div class="faq-list" data-reveal data-delay="100">
+                {% for faq in faqs %}
+                <div class="faq-item {% if forloop.first %}open{% endif %}">
+                    <button class="faq-trigger" type="button" aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}">
+                        <span>{{ faq.question }}</span>
+                        <span class="faq-plus">+</span>
+                    </button>
+                    <div class="faq-panel">
+                        <div class="faq-answer">{{ faq.answer }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== CONTACT ==================== -->
+<section class="section section-cream" id="contact">
+    <div class="container">
+        <div class="section-header" data-reveal>
+            <div class="eyebrow">Private Concierge</div>
+            <h2 class="section-title">Begin Your <em>Next Chapter</em></h2>
+            <p class="section-subtitle">
+                Share your preferred destinations, travel window, or special occasion. We respond personally within 24 hours.
+            </p>
+        </div>
+
+        <div class="contact-grid">
+            <div class="contact-info-card" data-reveal>
+                <div>
+                    <div class="eyebrow no-after" style="color:var(--gold-300);">Travelista Atelier</div>
+                    <h3>We’re Here to Design Effortless Travel</h3>
+                    <p class="lead">Reach our private advisory studio directly by phone, email, or in person for custom quotes and group departures.</p>
+
+                    <div class="contact-detail-list">
+                        <div class="contact-detail">
+                            <span class="contact-detail-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                            </span>
+                            <div>
+                                <strong>Flagship Studio</strong>
+                                <span>42 Heritage Promenade, Indiranagar<br>Bengaluru 560038 &middot; By Appointment</span>
+                            </div>
+                        </div>
+                        <div class="contact-detail">
+                            <span class="contact-detail-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.86 19.86 0 0 1 3.1 5.18 2 2 0 0 1 5.11 3h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L9.09 10.91a16 16 0 0 0 4 4l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                            </span>
+                            <div>
+                                <strong>Concierge Hotline</strong>
+                                <a href="tel:+918045678900">+91 80 4567 8900</a>
+                            </div>
+                        </div>
+                        <div class="contact-detail">
+                            <span class="contact-detail-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg>
+                            </span>
+                            <div>
+                                <strong>Private Inquiries</strong>
+                                <a href="mailto:concierge@travelista.luxury">concierge@travelista.luxury</a>
+                            </div>
+                        </div>
+                        <div class="contact-detail">
+                            <span class="contact-detail-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                            </span>
+                            <div>
+                                <strong>Advisory Hours</strong>
+                                <span>Mon – Sat: 9:00 AM – 8:00 PM IST<br>24/7 Support for Active Travelers</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="contact-form-card" data-reveal data-delay="100">
+                <h3>Send an Inquiry</h3>
+                <p style="font-size:0.88rem; color:var(--ink-muted); margin-bottom:1.5rem;">
+                    Every message is saved securely in our advisory desk for prompt personal follow-up.
+                </p>
+
+                <form method="POST" action="{% url 'contact_submit' %}">
+                    {% csrf_token %}
+                    <div class="form-grid-2">
+                        <div class="form-field">
+                            <label for="cName">Full Name *</label>
+                            <input type="text" id="cName" name="name" placeholder="Your full name" value="{% if request.user.is_authenticated %}{{ request.user.username }}{% endif %}" required>
+                        </div>
+                        <div class="form-field">
+                            <label for="cEmail">Email Address *</label>
+                            <input type="email" id="cEmail" name="email" placeholder="you@example.com" value="{% if request.user.is_authenticated %}{{ request.user.email }}{% endif %}" required>
+                        </div>
+                    </div>
+                    <div class="form-grid-2">
+                        <div class="form-field">
+                            <label for="cPhone">Phone / WhatsApp</label>
+                            <input type="tel" id="cPhone" name="phone" placeholder="+91 98765 43210">
+                        </div>
+                        <div class="form-field">
+                            <label for="cSubject">Topic</label>
+                            <select id="cSubject" name="subject">
+                                <option>Bespoke Trip Inquiry</option>
+                                <option>Honeymoon or Anniversary Escape</option>
+                                <option>Group or Family Departure</option>
+                                <option>Existing Booking Assistance</option>
+                                <option>Corporate Retreat</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-field">
+                        <label for="cMessage">Tell Us About Your Ideal Journey *</label>
+                        <textarea id="cMessage" name="message" placeholder="Preferred destinations, approximate travel dates, guest count, or any special requests..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg btn-block">Send Message to Concierge</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

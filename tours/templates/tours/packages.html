@@ -1,0 +1,103 @@
+{% extends 'tours/base.html' %}
+{% load static %}
+
+{% block title %}Tour Packages — TRAVELISTA{% endblock %}
+{% block nav_class %}navbar-solid{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="container" style="position:relative; z-index:2;">
+        <div class="breadcrumb">
+            <a href="{% url 'home' %}">Home</a>
+            <span>/</span>
+            <span>Tour Packages</span>
+            {% if active_destination %}
+                <span>/</span>
+                <span>{{ active_destination.name }}</span>
+            {% endif %}
+        </div>
+        <h1>
+            {% if active_destination %}
+                {{ active_destination.name }} <em style="color:var(--gold-300); font-style:italic;">Collection</em>
+            {% elif selected_offer %}
+                Special Offer <em style="color:var(--gold-300); font-style:italic;">Departures</em>
+            {% else %}
+                Signature <em style="color:var(--gold-300); font-style:italic;">Tour Packages</em>
+            {% endif %}
+        </h1>
+        <p>
+            {% if active_destination %}
+                {{ active_destination.description }}
+            {% else %}
+                Filter our curated collection by destination, travel style, keyword, or seasonal savings. Every departure includes full itinerary details, live seat counts, and instant reservation.
+            {% endif %}
+        </p>
+    </div>
+</section>
+
+<section class="section" style="padding-top:0; background:var(--cream-50);">
+    <div class="container">
+        <form method="GET" action="{% url 'package_list' %}" class="filter-bar">
+            <div class="filter-bar-grid">
+                <div>
+                    <label for="fQuery">Search</label>
+                    <input type="text" id="fQuery" name="q" value="{{ selected_query }}" placeholder="City, activity, title...">
+                </div>
+                <div>
+                    <label for="fDest">Destination</label>
+                    <select id="fDest" name="destination">
+                        <option value="">All Destinations</option>
+                        {% for d in all_destinations %}
+                            <option value="{{ d.slug }}" {% if selected_destination == d.slug %}selected{% endif %}>{{ d.name }}, {{ d.country }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="fCat">Travel Style</label>
+                    <select id="fCat" name="category">
+                        <option value="">All Styles</option>
+                        {% for key, label in category_choices %}
+                            <option value="{{ key }}" {% if selected_category == key %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="fSort">Sort By</label>
+                    <select id="fSort" name="sort">
+                        <option value="featured" {% if selected_sort == 'featured' %}selected{% endif %}>Featured</option>
+                        <option value="price_asc" {% if selected_sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                        <option value="price_desc" {% if selected_sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                        <option value="discount" {% if selected_sort == 'discount' %}selected{% endif %}>Highest Discount</option>
+                        <option value="duration" {% if selected_sort == 'duration' %}selected{% endif %}>Shortest Duration</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Apply</button>
+            </div>
+        </form>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.75rem;">
+            <p style="margin:0; font-size:0.9rem; color:var(--ink-muted);">
+                Showing <strong style="color:var(--green-900);">{{ package_count }}</strong> curated package{{ package_count|pluralize }}
+                {% if selected_query %} matching &ldquo;<strong>{{ selected_query }}</strong>&rdquo;{% endif %}
+            </p>
+            {% if selected_query or selected_destination or selected_category or selected_offer %}
+                <a href="{% url 'package_list' %}" class="btn btn-outline btn-sm">Clear Filters</a>
+            {% endif %}
+        </div>
+
+        {% if packages %}
+        <div class="pkg-grid">
+            {% for pkg in packages %}
+                {% include 'tours/partials/package_card.html' with pkg=pkg %}
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="text-align:center; padding:4.5rem 2rem; background:var(--white); border-radius:var(--radius-lg); border:1px solid var(--cream-200);">
+            <h3 style="font-size:2rem; margin-bottom:0.5rem;">No matching journeys found</h3>
+            <p style="color:var(--ink-muted); max-width:460px; margin:0 auto 1.5rem;">Try clearing one of your filters or explore our full collection of curated luxury itineraries.</p>
+            <a href="{% url 'package_list' %}" class="btn btn-primary">Show All Packages</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
